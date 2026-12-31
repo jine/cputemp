@@ -1,0 +1,13 @@
+This installs msitemp for your Windows account. It will:
+
+- put the program in C:\Program Files\msitemp
+- make C:\ProgramData\msitemp for the readings and the history
+- add a scheduled task, "msitemp reader", which starts when you log on and reads MSI Center's numbers with administrator rights
+- add msitemp to the list of installed apps, where you can remove it again
+- start msitemp
+
+An older version is replaced, and its history is kept.
+
+MSI Center must be installed. msitemp changes the fans only if you turn on "Boost case fans", and it sends no data anywhere.
+
+msitemp is free software under the MIT License, without any warranty. It is not made or approved by MSI.

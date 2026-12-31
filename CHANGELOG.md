@@ -4,7 +4,11 @@ What changes for those who use msitemp. The newest version comes first, and the 
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- The setup says what it will change before it starts.
+- Name and version in the file properties of `msitemp.exe`.
+- What msitemp does with data, in the README.
 
 ## [0.2.0] - 2026-12-31
 
