@@ -6,8 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  # Runs the code of others, so it has no key and may change nothing.
-  build:
+  version:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -15,16 +14,10 @@ jobs:
           persist-credentials: false
       - name: The tag is the version
         run: test "$GITHUB_REF_NAME" = "v$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
-      - run: sudo apt-get update -q && sudo apt-get install -qy gcc-mingw-w64-x86-64
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
-      - run: rustup target add x86_64-unknown-linux-musl x86_64-pc-windows-gnu
-      - run: tools/build.sh
-      - run: tools/package.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release
-          path: release/
-          if-no-files-found: error
+  # Runs the code of others, so it has no key and may change nothing.
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
   publish:
     needs: build
     runs-on: ubuntu-latest
