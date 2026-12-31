@@ -4,7 +4,9 @@ What changes for those who use msitemp. The newest version comes first, and the 
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `install.cmd`, to install with a double-click.
 
 ## [0.1.0] - 2026-12-31
 

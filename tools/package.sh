@@ -22,6 +22,6 @@ cargo metadata --locked --format-version 1 |
     [ -n "$found" ] || { echo "No licence text for $name" >&2; exit 1; }
   done >> "$notices"
 cp LICENSE dist/
-(cd dist && zip -qX ../release/msitemp-windows.zip msitemp.exe install.ps1 uninstall.ps1 LICENSE THIRD-PARTY.txt)
+(cd dist && zip -qX ../release/msitemp-windows.zip msitemp.exe install.cmd install.ps1 uninstall.ps1 LICENSE THIRD-PARTY.txt)
 tar -C dist --owner=0 --group=0 -czf release/msitemp-wsl.tar.gz msitemp LICENSE THIRD-PARTY.txt
 ls -l release
