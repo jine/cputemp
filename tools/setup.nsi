@@ -22,6 +22,12 @@ VIAddVersionKey ProductVersion "${VERSION}"
 VIAddVersionKey FileVersion "${VERSION}"
 VIAddVersionKey FileDescription "Installs msitemp"
 VIAddVersionKey LegalCopyright "Jim Nelin, MIT License"
+; Says what will change before anything does. Not shown with /S.
+PageEx license
+  Caption ": what it does"
+  LicenseText "Read what the setup will change on this computer, then choose Install." "Install"
+  LicenseData setup.txt
+PageExEnd
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles

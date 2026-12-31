@@ -51,6 +51,7 @@ jobs:
           Check 'the program' (Test-Path "$program\msitemp.exe")
           Check 'the task' (Get-ScheduledTask 'msitemp reader')
           Check 'the list of apps' ((Get-ItemProperty $listed).DisplayVersion -match '^\d+\.\d+\.\d+$')
+          Check 'the version of the file' ((Get-Item "$program\msitemp.exe").VersionInfo.ProductVersion -eq (Get-ItemProperty $listed).DisplayVersion)
           Check 'nothing left of the setup' (-not (Get-Item 'C:\Program Files\msitemp.*'))
           Check 'users cannot write' (-not ((Get-Acl $program).Access | Where-Object { $_.IdentityReference -like '*\Users' -and $_.FileSystemRights -match 'Write|Modify|Full' }))
           'x' | Set-Content "$data\day-1.txt"

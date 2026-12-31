@@ -93,6 +93,10 @@ This sets the fans on **SYS_FAN2 and SYS_FAN3** to 100 % through MSI Center, and
 
 It is the only thing that changes anything on your computer's hardware. If you do not use it, msitemp only reads.
 
+## Privacy
+
+msitemp sends no data anywhere and never connects to the network. The readings and the history stay on your computer, in `C:\ProgramData\msitemp`, where every account on the computer can read them. Only "Go to GitHub" in the menu opens a web page, in your browser.
+
 ## How it works
 
 ```
