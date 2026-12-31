@@ -297,7 +297,7 @@ mod tests {
     }
 
     fn folder(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("cputemp-fans-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("msitemp-fans-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d

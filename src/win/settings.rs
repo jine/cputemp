@@ -3,7 +3,7 @@ use super::wide;
 use std::ptr::null_mut;
 use windows_sys::Win32::System::Registry::*;
 
-const KEY: &str = if cfg!(test) { r"Software\cputemp-test-settings" } else { r"Software\cputemp" };
+const KEY: &str = if cfg!(test) { r"Software\msitemp-test-settings" } else { r"Software\msitemp" };
 
 const BOOST: &str = "Boost";
 

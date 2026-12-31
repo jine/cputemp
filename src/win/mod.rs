@@ -1,4 +1,4 @@
-//! `cputemp.exe`: `reader` (administrator, no window), `once`, and the tray, which is the default.
+//! `msitemp.exe`: `reader` (administrator, no window), `once`, and the tray, which is the default.
 mod draw;
 mod history;
 mod paint;
@@ -25,7 +25,7 @@ pub fn dir() -> PathBuf {
         None | Some(0) => r"C:\ProgramData".into(),
         Some(end) => OsString::from_wide(&path[..end]),
     };
-    PathBuf::from(base).join("cputemp")
+    PathBuf::from(base).join("msitemp")
 }
 
 pub fn wide(s: &str) -> Vec<u16> {
@@ -47,6 +47,6 @@ mod tests {
     #[test]
     fn the_folder_is_the_one_that_the_installer_makes() {
         let base = std::env::var("ProgramData").unwrap();
-        assert_eq!(super::dir(), std::path::Path::new(&base).join("cputemp"));
+        assert_eq!(super::dir(), std::path::Path::new(&base).join("msitemp"));
     }
 }

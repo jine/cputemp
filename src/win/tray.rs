@@ -29,6 +29,7 @@ const HISTORY: usize = 3;
 const ON_TOP: usize = 4;
 const BOOST: usize = 5;
 const OPACITY: usize = 6;
+const GITHUB: usize = 7;
 /// What Windows starts at logon.
 const RUN: &str = "Run";
 /// Where Windows notes that the user has switched such a program off. The value in `RUN` stays.
@@ -74,7 +75,7 @@ thread_local! {
 fn load() -> Result<Reading, String> {
     let dir = dir();
     let why = match std::fs::read_to_string(dir.join("now.json")) {
-        Err(_) => "No reading yet. Is the task \"cputemp reader\" running?".into(),
+        Err(_) => "No reading yet. Is the task \"msitemp reader\" running?".into(),
         Ok(s) => match serde_json::from_str::<Reading>(&s) {
             Err(e) => format!("now.json cannot be read: {e}"),
             Ok(r) => match freshness(r.time, unix_now()) {
@@ -272,7 +273,7 @@ fn value(name: &str, kind: REG_ROUTINE_FLAGS) -> Option<Vec<u16>> {
         RegGetValueW(
             HKEY_CURRENT_USER,
             key(name).as_ptr(),
-            wide("cputemp").as_ptr(),
+            wide("msitemp").as_ptr(),
             kind,
             null_mut(),
             v.as_mut_ptr().cast(),
@@ -296,7 +297,7 @@ fn autostart() -> bool {
 }
 
 fn set_autostart(on: bool) {
-    let (key, name, approved) = (key(RUN), wide("cputemp"), key(APPROVED));
+    let (key, name, approved) = (key(RUN), wide("msitemp"), key(APPROVED));
     // SAFETY: the pointers outlive the calls, and the size is that of the text with its zero.
     unsafe {
         // The choice made here is the newest one.
@@ -339,7 +340,11 @@ unsafe fn menu(window: HWND) {
         AppendMenuW(m, MF_SEPARATOR, 0, null());
         AppendMenuW(m, if on { MF_CHECKED } else { 0 }, AUTOSTART, wide("Start with Windows").as_ptr());
         AppendMenuW(m, MF_SEPARATOR, 0, null());
+        AppendMenuW(m, 0, GITHUB, wide("Go to GitHub").as_ptr());
         AppendMenuW(m, 0, EXIT, wide("Exit").as_ptr());
+        AppendMenuW(m, MF_SEPARATOR, 0, null());
+        let version = wide(concat!("msitemp ", env!("CARGO_PKG_VERSION")));
+        AppendMenuW(m, MF_GRAYED, 0, version.as_ptr());
         // Without this the menu stays when one clicks beside it.
         SetForegroundWindow(window);
         let chosen = slider::track(m, OPACITY, window, set.opacity, |window, percent| {
@@ -361,6 +366,10 @@ unsafe fn menu(window: HWND) {
                 paint(window);
             }
             BOOST => settings::set_boost(!wanted),
+            GITHUB => {
+                let page = wide(env!("CARGO_PKG_REPOSITORY"));
+                ShellExecuteW(window, wide("open").as_ptr(), page.as_ptr(), null(), null(), SW_SHOWNORMAL);
+            }
             EXIT => _ = DestroyWindow(window),
             _ => {}
         }
@@ -424,14 +433,14 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, w: WPARAM, l: LP
 pub fn run() -> i32 {
     // SAFETY: the usual start of a Win32 program; every pointer outlives its call.
     unsafe {
-        CreateMutexW(null(), 0, wide(r"Local\cputemp-tray").as_ptr());
+        CreateMutexW(null(), 0, wide(r"Local\msitemp-tray").as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
             return 0;
         }
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         TASKBAR.store(RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()), Ordering::Relaxed);
         let instance = GetModuleHandleW(null());
-        let name = wide("cputemp");
+        let name = wide("msitemp");
         let mut class: WNDCLASSW = std::mem::zeroed();
         class.lpfnWndProc = Some(procedure);
         class.hInstance = instance;
@@ -471,14 +480,14 @@ pub fn run() -> i32 {
 }
 
 /// The tests must not touch what Windows really starts.
-const TEST_KEY: &str = r"Software\cputemp-test";
+const TEST_KEY: &str = r"Software\msitemp-test";
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn write(name: &str, kind: REG_VALUE_TYPE, bytes: &[u8]) {
-        let (key, value) = (key(name), wide("cputemp"));
+        let (key, value) = (key(name), wide("msitemp"));
         // SAFETY: the pointers outlive the call, and the size is that of the bytes.
         let error = unsafe {
             RegSetKeyValueW(
@@ -509,7 +518,7 @@ mod tests {
         assert!(autostart());
         // another file, which may be gone
         let other: Vec<u8> =
-            wide(r#""C:\Old\cputemp.exe" tray"#).iter().flat_map(|c| c.to_le_bytes()).collect();
+            wide(r#""C:\Old\msitemp.exe" tray"#).iter().flat_map(|c| c.to_le_bytes()).collect();
         write(RUN, REG_SZ, &other);
         assert!(!autostart());
         set_autostart(true);

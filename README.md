@@ -1,4 +1,4 @@
-# cputemp
+# msitemp
 
 CPU temperature, power, fans and the speed of every core on MSI motherboards: in the Windows tray and in WSL.
 
@@ -12,7 +12,7 @@ CPU temperature, power, fans and the speed of every core on MSI motherboards: in
 
 MSI Center is painfully slow and a nightmare to use. I just wanted something super simple and quick to keep an eye on my PC while it does heavy work in virtual machines (WSL and QEMU).
 
-WSL cannot read the CPU's temperature sensor itself, because Hyper-V hides it. So cputemp takes the numbers that MSI Center's engine already has on Windows, and shows them without its slow window. It adds no kernel driver and opens no network port.
+WSL cannot read the CPU's temperature sensor itself, because Hyper-V hides it. So msitemp takes the numbers that MSI Center's engine already has on Windows, and shows them without its slow window. It adds no kernel driver and opens no network port.
 
 ## Does it work on my computer?
 
@@ -25,29 +25,58 @@ It has been tested on **one** computer:
 | Windows | Windows 11, with MSI Center |
 | WSL | WSL2 with Debian |
 
-**MSI Center must be installed**, since its engine (`CC_Engine_x64`) does the measuring. Other MSI boards may work, but nobody has tried. The way MSI Center shares its numbers is not documented, so an update of it can break cputemp. Whether its engine goes on measuring when MSI Center's own window and tray program are fully closed has not been tested.
+**MSI Center must be installed**, since its engine (`CC_Engine_x64`) does the measuring. Other MSI boards may work, but nobody has tried. The way MSI Center shares its numbers is not documented, so an update of it can break msitemp. Whether its engine goes on measuring when MSI Center's own window and tray program are fully closed has not been tested.
 
 ## What it does
 
 - **Tray icon**: the temperature, over a bar that is green, orange from 75 °C or red from 90 °C. You get a notification when the CPU has been at 95 °C or more for 30 seconds.
 - **Small window** (click the icon): the last 5 minutes, power, fans, and each core. Drag it where you like.
-- **Menu** (right-click the icon or the small window): History, Show on top, Opacity, Boost case fans, Start with Windows.
+- **Menu** (right-click the icon or the small window): History, Show on top, Opacity, Boost case fans, Start with Windows, a link to this page, and the version.
 - **History**: graphs of the last 5 minutes, hour, day or week. Click a name to hide its line. "Save CSV" saves everything in the chosen range for a spreadsheet.
 - **WSL command**:
 
 ```
-cputemp          once
-cputemp -w [s]   again every s seconds (2), until Ctrl-C
-cputemp -n       only the number, for scripts
+msitemp          once
+msitemp -w [s]   again every s seconds (2), until Ctrl-C
+msitemp -n       only the number, for scripts
 ```
 
 Exit code: 0 fine, 1 the CPU is at 90 °C or more, 2 cannot be read. A reading older than 10 seconds is never shown as new.
 
 ## Install
 
-There are no ready-made programs yet. You build both in WSL.
+**1. Windows part.** Download [msitemp-windows.zip](https://github.com/jine/msitemp/releases/latest/download/msitemp-windows.zip) and unpack it. Open PowerShell as administrator in that folder:
 
-**1. Build (WSL).** You need [rustup](https://rustup.rs) and, on Debian or Ubuntu:
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+```
+
+Your own Windows account must be an administrator. Install a newer version in the same way; the history is kept.
+
+**2. WSL part**, if you want the command there too:
+
+```
+mkdir -p ~/.local/bin
+curl -L https://github.com/jine/msitemp/releases/latest/download/msitemp-wsl.tar.gz | tar xz -C ~/.local/bin msitemp
+```
+
+**Remove it**: switch "Boost case fans" and "Start with Windows" off, wait half a minute, then run `uninstall.ps1` in the same way. It deletes the history too.
+
+### Check the download
+
+Windows does not know the publisher, since there is no paid certificate, so it may warn you. The files are signed with the project's own key instead, [docs/release-key](docs/release-key). In WSL, in a folder with all four files of the [release](https://github.com/jine/msitemp/releases/latest):
+
+```
+curl -LO https://raw.githubusercontent.com/jine/msitemp/main/docs/release-key
+ssh-keygen -Y verify -f release-key -I msitemp -n msitemp-release -s SHA256SUMS.sig < SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+It must say `Good "msitemp-release" signature` and twice `OK`. GitHub also notes which source each file was built from: `gh attestation verify msitemp-windows.zip -R jine/msitemp`.
+
+### Build it yourself (WSL)
+
+You need [rustup](https://rustup.rs) and, on Debian or Ubuntu:
 
 ```
 sudo apt install gcc-mingw-w64-x86-64
@@ -55,23 +84,7 @@ rustup target add x86_64-unknown-linux-musl x86_64-pc-windows-gnu
 tools/build.sh
 ```
 
-This runs the tests and puts everything in `dist/`.
-
-**2. Windows part.** Copy `cputemp.exe`, `install.ps1` and `uninstall.ps1` from `dist/` to a folder on Windows. Open PowerShell as administrator in that folder:
-
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
-```
-
-Your own Windows account must be an administrator. Run it again to update; the history is kept.
-
-**3. WSL part.**
-
-```
-install -Dm755 dist/cputemp ~/.local/bin/cputemp
-```
-
-**Remove it**: switch "Boost case fans" and "Start with Windows" off, wait half a minute, then run `uninstall.ps1` in the same way. It deletes the history too.
+This runs the tests and puts everything in `dist/`: the Windows part, to copy to a folder on Windows, and `msitemp` for WSL.
 
 ## Boost case fans
 
@@ -80,19 +93,19 @@ This sets the fans on **SYS_FAN2 and SYS_FAN3** to 100 % through MSI Center, and
 - It is off after every logon and every update.
 - It is only offered when MSI Center calls these fans "SYS Fan 2" and "SYS Fan 3" and gives each a curve with four points, as on the board above. It does not start when they have a fixed speed.
 - It switches off MSI Center's own lock on the fans until its engine or Windows starts again.
-- MSI Center says "Success" even when it ignores a command. So cputemp looks at the fans' real speed, and goes back to the curves if Boost does not work.
+- MSI Center says "Success" even when it ignores a command. So msitemp looks at the fans' real speed, and goes back to the curves if Boost does not work.
 
-It is the only thing that changes anything on your computer's hardware. If you do not use it, cputemp only reads.
+It is the only thing that changes anything on your computer's hardware. If you do not use it, msitemp only reads.
 
 ## How it works
 
 ```
-MSI Center -> cputemp.exe reader (administrator) -> C:\ProgramData\cputemp
-                                                      |-> cputemp.exe tray (normal user)
-                                                      '-> cputemp (WSL)
+MSI Center -> msitemp.exe reader (administrator) -> C:\ProgramData\msitemp
+                                                      |-> msitemp.exe tray (normal user)
+                                                      '-> msitemp (WSL)
 ```
 
-Only an administrator may read MSI Center's numbers. So a small reader runs as the scheduled task "cputemp reader", and writes files that everybody can read but only administrators can change. The tray and the WSL command have no special rights. A week of history takes about 7 MB.
+Only an administrator may read MSI Center's numbers. So a small reader runs as the scheduled task "msitemp reader", and writes files that everybody can read but only administrators can change. The tray and the WSL command have no special rights. A week of history takes about 7 MB.
 
 On the computer above, both Windows processes together used about 0.6 % of one core and 35 MB of memory.
 
@@ -111,12 +124,12 @@ What was learned about MSI Center is in [docs/design.md](docs/design.md), in cas
 
 ## Contributing
 
-Reports from other MSI boards and CPUs are very welcome. Please say which board, CPU and version of MSI Center you have. `cputemp.exe once`, run as administrator, prints one reading.
+Reports from other MSI boards and CPUs are very welcome. Please say which board, CPU and version of MSI Center you have. `msitemp.exe once`, run as administrator, prints one reading.
 
 `cargo test` runs in WSL and on Windows. To draw pictures of the windows with made-up data, from WSL:
 
 ```
-CPUTEMP_PICTURES='C:\some\folder' WSLENV=CPUTEMP_PICTURES cargo test --target x86_64-pc-windows-gnu -- --ignored
+MSITEMP_PICTURES='C:\some\folder' WSLENV=MSITEMP_PICTURES cargo test --target x86_64-pc-windows-gnu -- --ignored
 ```
 
 ## Licence

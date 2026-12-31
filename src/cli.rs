@@ -1,18 +1,18 @@
-//! `cputemp` in WSL.
+//! `msitemp` in WSL.
 use crate::reading::{Freshness, HOT, Reading, WARM, freshness, unix_now};
 use std::{fmt::Write, io::Write as _, path::Path, time::Duration};
 
-const DIR: &str = "/mnt/c/ProgramData/cputemp";
+const DIR: &str = "/mnt/c/ProgramData/msitemp";
 const HELP: &str = "\
-cputemp: the CPU's temperature, fans and power, seen from WSL
+msitemp: the CPU's temperature, fans and power, seen from WSL
 
-  cputemp          once
-  cputemp -w [s]   again every s seconds (2), until Ctrl-C
-  cputemp -n       only the number, for scripts
+  msitemp          once
+  msitemp -w [s]   again every s seconds (2), until Ctrl-C
+  msitemp -n       only the number, for scripts
 
-The numbers come from MSI Center on Windows, through the task \"cputemp reader\".
+The numbers come from MSI Center on Windows, through the task \"msitemp reader\".
 Exit code: 0 fine, 1 the CPU is at 90 degrees or more, 2 cannot be read.
-Another folder than /mnt/c/ProgramData/cputemp: CPUTEMP_DIR=<folder> cputemp";
+Another folder than /mnt/c/ProgramData/msitemp: MSITEMP_DIR=<folder> msitemp";
 
 #[derive(Debug, PartialEq)]
 pub enum Mode {
@@ -135,7 +135,7 @@ pub fn run() -> i32 {
             return 2;
         }
     };
-    let dir = std::env::var("CPUTEMP_DIR").unwrap_or_else(|_| DIR.into());
+    let dir = std::env::var("MSITEMP_DIR").unwrap_or_else(|_| DIR.into());
     let dir = Path::new(&dir);
     let mut shown = false;
     loop {

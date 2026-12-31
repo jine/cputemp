@@ -207,11 +207,11 @@ mod tests {
         assert!(s.height() > Shape::START.height());
     }
 
-    /// Not a test of anything: pictures to look at. `CPUTEMP_PICTURES` names the folder.
+    /// Not a test of anything: pictures to look at. `MSITEMP_PICTURES` names the folder.
     #[test]
     #[ignore]
     fn pictures() {
-        let dir = std::path::PathBuf::from(std::env::var("CPUTEMP_PICTURES").unwrap());
+        let dir = std::path::PathBuf::from(std::env::var("MSITEMP_PICTURES").unwrap());
         let sheet = Canvas::new(1000, 330, 1.0).unwrap();
         for (row, light) in [false, true].into_iter().enumerate() {
             let y = row as i32 * 165;

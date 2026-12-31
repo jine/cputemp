@@ -1,11 +1,11 @@
 [package]
-name = "cputemp"
+name = "msitemp"
 version = "0.1.0"
 edition = "2024"
 publish = false
 description = "CPU temperature, fans and power from MSI Center, in the Windows tray and in WSL"
 license = "MIT"
-repository = "https://github.com/jine/cputemp"
+repository = "https://github.com/jine/msitemp"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

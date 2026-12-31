@@ -70,7 +70,7 @@ fn replace(dir: &Path, name: &str, text: &str) -> io::Result<()> {
 pub fn run() -> i32 {
     // SAFETY: the handle is meant to live as long as the process.
     unsafe {
-        CreateMutexW(null(), 0, wide(r"Local\cputemp-reader").as_ptr());
+        CreateMutexW(null(), 0, wide(r"Local\msitemp-reader").as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
             return 0;
         }

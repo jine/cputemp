@@ -1,17 +1,17 @@
-# Installs or updates cputemp on Windows. Run as administrator, with cputemp.exe beside this file.
+# Installs or updates msitemp on Windows. Run as administrator, with msitemp.exe beside this file.
 #Requires -RunAsAdministrator
 $ErrorActionPreference = 'Stop'
-$task = 'cputemp reader'
+$task = 'msitemp reader'
 # Windows is asked and not the environment, which any program of the user can change.
 $programs = [Environment]::GetFolderPath('ProgramFiles')
-$program = Join-Path $programs 'cputemp'
-$data = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'cputemp'
-$exe = Join-Path $program 'cputemp.exe'
-$source = Join-Path $PSScriptRoot 'cputemp.exe'
+$program = Join-Path $programs 'msitemp'
+$data = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'msitemp'
+$exe = Join-Path $program 'msitemp.exe'
+$source = Join-Path $PSScriptRoot 'msitemp.exe'
 # Only administrators can write in Program Files, so nobody can interfere with what lies here meanwhile.
-$new = Join-Path $programs 'cputemp.new'
-$oldProgram = Join-Path $programs 'cputemp.old'
-$oldData = Join-Path $programs 'cputemp.old-data'
+$new = Join-Path $programs 'msitemp.new'
+$oldProgram = Join-Path $programs 'msitemp.old'
+$oldData = Join-Path $programs 'msitemp.old-data'
 
 function Run($file) {
   & $file @args | Out-Null
@@ -39,16 +39,16 @@ $session = (Get-Process -Id $PID).SessionId
 $desktop = @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe' AND SessionId=$session" |
   ForEach-Object { (Invoke-CimMethod -InputObject $_ -MethodName GetOwnerSid).Sid } | Where-Object { $_ })
 if ($desktop -and $desktop -notcontains $me.User.Value) {
-  throw "This runs as $($me.Name), but somebody else is logged on. The account that is to use cputemp must itself be an administrator. Nothing was changed."
+  throw "This runs as $($me.Name), but somebody else is logged on. The account that is to use msitemp must itself be an administrator. Nothing was changed."
 }
 # Only one can run at a time, so one from another folder would keep the new one from starting.
-$others = @(Get-Process cputemp -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session -and $_.Path -and $_.Path -ne $exe })
-if ($others) { throw "cputemp already runs from $($others.Path -join ' and '). Close it and try again. Nothing was changed." }
+$others = @(Get-Process msitemp -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session -and $_.Path -and $_.Path -ne $exe })
+if ($others) { throw "msitemp already runs from $($others.Path -join ' and '). Close it and try again. Nothing was changed." }
 if (Test-Path -LiteralPath $data) { Test-Ours $data }
 
 Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue | Stop-ScheduledTask
 # The tray and the reader, but only the ones that were installed here.
-Get-Process cputemp -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force -PassThru | Wait-Process -Timeout 10
+Get-Process msitemp -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | Stop-Process -Force -PassThru | Wait-Process -Timeout 10
 
 # An earlier update may have stopped halfway.
 if (Test-Path -LiteralPath $oldData) {
@@ -59,6 +59,8 @@ if (Test-Path -LiteralPath $oldProgram) { Remove-Item -LiteralPath $oldProgram -
 # Each folder is made anew, so that nobody else can own it or have put anything in it. The old one is deleted last.
 New-Closed
 Copy-Item -LiteralPath $source -Destination $new
+# Windows marks what was downloaded, and would ask again at every start.
+Unblock-File -LiteralPath (Join-Path $new 'msitemp.exe')
 if (Test-Path -LiteralPath $program) { [IO.Directory]::Move($program, $oldProgram) }
 [IO.Directory]::Move($new, $program)
 
@@ -80,7 +82,7 @@ foreach ($dir in $oldProgram, $oldData) {
 # Priority 4 is normal. The default, 7, gets no time when the CPU is busy, which is when the reading matters.
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
   -Priority 4 -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 10 -RestartInterval (New-TimeSpan -Minutes 1)
-Register-ScheduledTask -Force -TaskName $task -Description 'Reads the CPU temperature from MSI Center and writes it to ProgramData\cputemp.' `
+Register-ScheduledTask -Force -TaskName $task -Description 'Reads the CPU temperature from MSI Center and writes it to ProgramData\msitemp.' `
   -Action (New-ScheduledTaskAction -Execute $exe -Argument 'reader') `
   -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $me.Name) `
   -Principal (New-ScheduledTaskPrincipal -UserId $me.Name -LogonType Interactive -RunLevel Highest) `

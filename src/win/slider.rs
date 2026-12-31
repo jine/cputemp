@@ -215,7 +215,7 @@ mod tests {
                 c.fill(Area::new(x as f32, y as f32, 1.0, 1.0), p);
             }
             ReleaseDC(menu, dc);
-            let dir = std::path::PathBuf::from(std::env::var("CPUTEMP_PICTURES").unwrap());
+            let dir = std::path::PathBuf::from(std::env::var("MSITEMP_PICTURES").unwrap());
             c.png(&dir.join(format!("menu-{step}.png")));
             if step == 2 {
                 EndMenu();
@@ -231,7 +231,7 @@ mod tests {
     fn pictures() {
         unsafe {
             SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-            let name = wide("cputemp slider test");
+            let name = wide("msitemp slider test");
             let mut class: WNDCLASSW = std::mem::zeroed();
             class.lpfnWndProc = Some(procedure);
             class.lpszClassName = name.as_ptr();

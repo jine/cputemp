@@ -19,7 +19,7 @@ The engine may write while the memory is copied, so a reading counts only when i
 
 The order of the P-cores was checked by quieting one core at a time. That of the E-cores could not be, so MSI Center's order is used.
 
-## Files in `C:\ProgramData\cputemp`
+## Files in `C:\ProgramData\msitemp`
 
 - `now.json`: the last reading. `time` is MSI Center's own, so a stopped engine shows as old. A value that is missing or impossible is `null`, never 0.
 - `error.txt`: why there is no reading, while there is none.
@@ -45,7 +45,7 @@ The engine takes commands on the pipe `\\.\pipe\MSI_CC_Engine`, as UTF-16 messag
 
 ## Safety rules
 
-- Only administrators may write to `C:\Program Files\cputemp` and `C:\ProgramData\cputemp`. Otherwise any program could swap a file and become administrator.
-- The tray never has administrator rights. All that it tells the reader is one yes or no for Boost, in `HKCU\Software\cputemp`.
+- Only administrators may write to `C:\Program Files\msitemp` and `C:\ProgramData\msitemp`. Otherwise any program could swap a file and become administrator.
+- The tray never has administrator rights. All that it tells the reader is one yes or no for Boost, in `HKCU\Software\msitemp`.
 - The pipe is opened so that a false server cannot act with the reader's rights.
 - No kernel driver, no network port, no code from MSI.

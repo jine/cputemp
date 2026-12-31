@@ -566,7 +566,7 @@ fn table(s: &State) -> (String, String) {
     // The mark at the start tells Excel that it is UTF-8.
     let text = format!("\u{FEFF}{}", s.data.csv(range.minutes, &separator, &point, time));
     let now = time(s.to).replace(':', "");
-    (text, format!("cputemp {} {}.csv", now, range.name.to_lowercase()))
+    (text, format!("msitemp {} {}.csv", now, range.name.to_lowercase()))
 }
 
 /// Asks where, and writes what the window showed when it was clicked.
@@ -597,7 +597,7 @@ fn save(window: HWND) {
     if let Err(e) = std::fs::write(OsString::from_wide(&path[..end]), text) {
         let why = wide(&format!("The file was not saved: {e}"));
         // SAFETY: both texts end with a zero and outlive the call.
-        unsafe { MessageBoxW(window, why.as_ptr(), wide("cputemp").as_ptr(), MB_ICONWARNING) };
+        unsafe { MessageBoxW(window, why.as_ptr(), wide("msitemp").as_ptr(), MB_ICONWARNING) };
     }
 }
 
@@ -630,7 +630,7 @@ pub fn open() {
             return;
         }
         let instance = GetModuleHandleW(std::ptr::null());
-        let name = wide("cputemp history");
+        let name = wide("msitemp history");
         let mut class: WNDCLASSEXW = std::mem::zeroed();
         class.cbSize = size_of::<WNDCLASSEXW>() as u32;
         class.lpfnWndProc = Some(procedure);
@@ -780,7 +780,7 @@ mod tests {
         assert!(click(&mut s, (a.x + 5.0, a.y + 5.0)));
         let (text, name) = table(&s);
         assert!(
-            name.starts_with("cputemp 20") && name.ends_with(" hour.csv") && !name.contains(':'),
+            name.starts_with("msitemp 20") && name.ends_with(" hour.csv") && !name.contains(':'),
             "{name}"
         );
         assert_eq!(text.lines().count(), s.data.rows.len() + 1);
@@ -802,7 +802,7 @@ mod tests {
     #[test]
     #[ignore]
     fn pictures() {
-        let dir = std::path::PathBuf::from(std::env::var("CPUTEMP_PICTURES").unwrap());
+        let dir = std::path::PathBuf::from(std::env::var("MSITEMP_PICTURES").unwrap());
         for (i, r) in RANGES.iter().enumerate() {
             let mut s = made_up(r.seconds, r.minutes);
             s.range = i;

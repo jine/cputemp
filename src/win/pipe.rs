@@ -73,7 +73,7 @@ mod tests {
 
     #[test]
     fn a_command_arrives_as_it_is() {
-        let name = format!(r"\\.\pipe\cputemp-test-{}", std::process::id());
+        let name = format!(r"\\.\pipe\msitemp-test-{}", std::process::id());
         assert!(send_to(&name, "x").unwrap_err().contains("does not listen"));
         // SAFETY: a pipe of our own; the buffers have the sizes that are given.
         let pipe = unsafe {
