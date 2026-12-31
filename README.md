@@ -45,13 +45,9 @@ Exit code: 0 fine, 1 the CPU is at 90 °C or more, 2 cannot be read. A reading o
 
 ## Install
 
-**1. Windows part.** Download [msitemp-windows.zip](https://github.com/jine/msitemp/releases/latest/download/msitemp-windows.zip) and unpack it. Double-click `install.cmd` and say yes when Windows asks for administrator rights. Or open PowerShell as administrator in that folder:
+**1. Windows part.** Download and run [msitemp-setup.exe](https://github.com/jine/msitemp/releases/latest/download/msitemp-setup.exe). Your own Windows account must be an administrator. Install a newer version in the same way; the history is kept. What is new is in the [changelog](CHANGELOG.md).
 
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
-```
-
-Your own Windows account must be an administrator. Install a newer version in the same way; the history is kept. What is new is in the [changelog](CHANGELOG.md).
+If you would rather see what it does first, take [msitemp-windows.zip](https://github.com/jine/msitemp/releases/latest/download/msitemp-windows.zip), unpack it and double-click `install.cmd`. It runs the same script, `install.ps1`, which you can read.
 
 **2. WSL part**, if you want the command there too:
 
@@ -60,11 +56,11 @@ mkdir -p ~/.local/bin
 curl -L https://github.com/jine/msitemp/releases/latest/download/msitemp-wsl.tar.gz | tar xz -C ~/.local/bin msitemp
 ```
 
-**Remove it**: switch "Boost case fans" and "Start with Windows" off, wait half a minute, then run `uninstall.ps1` in PowerShell as administrator, in the same way as `install.ps1` above. It deletes the history too.
+**Remove it**: switch "Boost case fans" and "Start with Windows" off and wait half a minute. Then remove msitemp in the Windows settings, under installed apps. If you used the zip file, run this in PowerShell as administrator in its folder instead: `powershell -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1`. The history is deleted too.
 
 ### Check the download
 
-Windows does not know the publisher, since there is no paid certificate, so it may warn you. The files are signed with the project's own key instead, [docs/release-key](docs/release-key). In WSL, in a folder with all four files of the [release](https://github.com/jine/msitemp/releases/latest):
+Windows does not know the publisher, since there is no paid certificate, so it may warn you. The files are signed with the project's own key instead, [docs/release-key](docs/release-key). In WSL, in a folder with all five files of the [release](https://github.com/jine/msitemp/releases/latest):
 
 ```
 curl -LO https://raw.githubusercontent.com/jine/msitemp/main/docs/release-key
@@ -72,7 +68,7 @@ ssh-keygen -Y verify -f release-key -I msitemp -n msitemp-release -s SHA256SUMS.
 sha256sum -c SHA256SUMS
 ```
 
-It must say `Good "msitemp-release" signature` and twice `OK`. GitHub also notes which source each file was built from: `gh attestation verify msitemp-windows.zip -R jine/msitemp`.
+It must say `Good "msitemp-release" signature` and three times `OK`. GitHub also notes which source each file was built from: `gh attestation verify msitemp-setup.exe -R jine/msitemp`.
 
 ### Build it yourself (WSL)
 

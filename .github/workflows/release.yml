@@ -41,7 +41,7 @@ jobs:
           KEY: ${{ secrets.RELEASE_KEY }}
         run: |
           cd release
-          sha256sum msitemp-windows.zip msitemp-wsl.tar.gz > SHA256SUMS
+          sha256sum msitemp-setup.exe msitemp-windows.zip msitemp-wsl.tar.gz > SHA256SUMS
           umask 077
           printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
           ssh-keygen -Y sign -f "$RUNNER_TEMP/key" -n msitemp-release SHA256SUMS
@@ -51,6 +51,7 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
+            release/msitemp-setup.exe
             release/msitemp-windows.zip
             release/msitemp-wsl.tar.gz
       - name: Publish
@@ -59,4 +60,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "msitemp $GITHUB_REF_NAME" --generate-notes --notes \
           "How to install it and how to check the signature: see the [README](https://github.com/$GITHUB_REPOSITORY#install). Windows may warn that the publisher is unknown, since there is no paid certificate." \
-          release/msitemp-windows.zip release/msitemp-wsl.tar.gz release/SHA256SUMS release/SHA256SUMS.sig
+          release/msitemp-setup.exe release/msitemp-windows.zip release/msitemp-wsl.tar.gz release/SHA256SUMS release/SHA256SUMS.sig

@@ -30,3 +30,37 @@ jobs:
           }
   build:
     uses: ./.github/workflows/build.yml
+  # On a clean Windows without MSI Center: everything but the reading itself.
+  setup:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - name: Install, update and remove
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $program = 'C:\Program Files\msitemp'; $data = 'C:\ProgramData\msitemp'
+          $listed = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\msitemp'
+          function Check($what, $ok) { if (-not $ok) { throw "Wrong: $what" }; "ok: $what" }
+          function Setup { (Start-Process .\msitemp-setup.exe /S -Wait -PassThru).ExitCode }
+          Check 'installs' ((Setup) -eq 0)
+          Check 'the program' (Test-Path "$program\msitemp.exe")
+          Check 'the task' (Get-ScheduledTask 'msitemp reader')
+          Check 'the list of apps' ((Get-ItemProperty $listed).DisplayVersion -match '^\d+\.\d+\.\d+$')
+          Check 'nothing left of the setup' (-not (Get-Item 'C:\Program Files\msitemp.*'))
+          Check 'users cannot write' (-not ((Get-Acl $program).Access | Where-Object { $_.IdentityReference -like '*\Users' -and $_.FileSystemRights -match 'Write|Modify|Full' }))
+          'x' | Set-Content "$data\day-1.txt"
+          Check 'updates' ((Setup) -eq 0)
+          Check 'the history is kept' (Test-Path "$data\day-1.txt")
+          '{}' | Set-Content "$data\fans.json"
+          Start-Process "$program\uninstall.exe" /S -Wait; Start-Sleep 10
+          Check 'stays while Boost is on' (Test-Path "$program\msitemp.exe")
+          Remove-Item "$data\fans.json"
+          Start-Process "$program\uninstall.exe" /S -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $listed); $i++) { Start-Sleep 1 }
+          Check 'all is gone' (-not ((Test-Path $program) -or (Test-Path $data) -or (Test-Path $listed)))
+          Check 'the task is gone' (-not (Get-ScheduledTask 'msitemp reader' -ErrorAction SilentlyContinue))
