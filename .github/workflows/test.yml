@@ -1,6 +1,7 @@
 name: test
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -17,3 +18,14 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+      - name: The scripts can be read by Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          foreach ($f in Get-ChildItem tools\*.ps1) {
+            $e = $null
+            [void][Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e)
+            if ($e) { $e; exit 1 }
+          }
+  build:
+    uses: ./.github/workflows/build.yml
