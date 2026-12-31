@@ -51,7 +51,7 @@ Exit code: 0 fine, 1 the CPU is at 90 °C or more, 2 cannot be read. A reading o
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
 ```
 
-Your own Windows account must be an administrator. Install a newer version in the same way; the history is kept.
+Your own Windows account must be an administrator. Install a newer version in the same way; the history is kept. What is new is in the [changelog](CHANGELOG.md).
 
 **2. WSL part**, if you want the command there too:
 
