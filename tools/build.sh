@@ -11,4 +11,5 @@ mkdir -p dist
 cp target/x86_64-unknown-linux-musl/release/msitemp target/x86_64-pc-windows-gnu/release/msitemp.exe dist/
 sed 's/\r*$/\r/' tools/install.ps1 > dist/install.ps1
 sed 's/\r*$/\r/' tools/uninstall.ps1 > dist/uninstall.ps1
+sed 's/\r*$/\r/' tools/install.cmd > dist/install.cmd
 ls -l dist

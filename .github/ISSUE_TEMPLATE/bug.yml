@@ -1,0 +1,47 @@
+name: Something does not work
+description: Wrong numbers, no numbers, or another problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not report security problems here, see [SECURITY.md](https://github.com/jine/msitemp/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: msitemp version
+      description: At the bottom of the right-click menu.
+    validations: { required: true }
+  - type: input
+    id: board
+    attributes:
+      label: Motherboard
+      placeholder: MSI PRO Z790-A WIFI DDR4
+    validations: { required: true }
+  - type: input
+    id: cpu
+    attributes:
+      label: CPU
+      placeholder: Intel Core i7-13700K
+    validations: { required: true }
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run winver.
+    validations: { required: true }
+  - type: input
+    id: center
+    attributes:
+      label: MSI Center version
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: now.json and error.txt
+      description: From C:\ProgramData\msitemp, if they are there. Look through them before you post them.
+      render: text

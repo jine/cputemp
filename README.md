@@ -45,7 +45,7 @@ Exit code: 0 fine, 1 the CPU is at 90 °C or more, 2 cannot be read. A reading o
 
 ## Install
 
-**1. Windows part.** Download [msitemp-windows.zip](https://github.com/jine/msitemp/releases/latest/download/msitemp-windows.zip) and unpack it. Open PowerShell as administrator in that folder:
+**1. Windows part.** Download [msitemp-windows.zip](https://github.com/jine/msitemp/releases/latest/download/msitemp-windows.zip) and unpack it. Double-click `install.cmd` and say yes when Windows asks for administrator rights. Or open PowerShell as administrator in that folder:
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
@@ -60,7 +60,7 @@ mkdir -p ~/.local/bin
 curl -L https://github.com/jine/msitemp/releases/latest/download/msitemp-wsl.tar.gz | tar xz -C ~/.local/bin msitemp
 ```
 
-**Remove it**: switch "Boost case fans" and "Start with Windows" off, wait half a minute, then run `uninstall.ps1` in the same way. It deletes the history too.
+**Remove it**: switch "Boost case fans" and "Start with Windows" off, wait half a minute, then run `uninstall.ps1` in PowerShell as administrator, in the same way as `install.ps1` above. It deletes the history too.
 
 ### Check the download
 
