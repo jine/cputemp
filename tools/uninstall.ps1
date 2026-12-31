@@ -3,6 +3,8 @@
 #Requires -RunAsAdministrator
 param([switch]$Force)
 $ErrorActionPreference = 'Stop'
+# Modules only from Windows itself, not from the folders of the user.
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
 $task = 'msitemp reader'
 $programs = [Environment]::GetFolderPath('ProgramFiles')
 $program = Join-Path $programs 'msitemp'
@@ -32,4 +34,5 @@ foreach ($dir in $program, $old, (Join-Path $programs 'msitemp.new'), (Join-Path
 }
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name msitemp -ErrorAction SilentlyContinue
 Remove-Item -Path 'HKCU:\Software\msitemp' -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\msitemp' -Recurse -Force -ErrorAction SilentlyContinue
 'Removed.'

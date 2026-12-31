@@ -1,6 +1,10 @@
 # Installs or updates msitemp on Windows. Run as administrator, with msitemp.exe beside this file.
+# -Version is given by msitemp-setup.exe, for the list of installed apps.
 #Requires -RunAsAdministrator
+param([string]$Version)
 $ErrorActionPreference = 'Stop'
+# Modules only from Windows itself, not from the folders of the user.
+$env:PSModulePath = Join-Path $PSHOME 'Modules'
 $task = 'msitemp reader'
 # Windows is asked and not the environment, which any program of the user can change.
 $programs = [Environment]::GetFolderPath('ProgramFiles')
@@ -12,6 +16,8 @@ $source = Join-Path $PSScriptRoot 'msitemp.exe'
 $new = Join-Path $programs 'msitemp.new'
 $oldProgram = Join-Path $programs 'msitemp.old'
 $oldData = Join-Path $programs 'msitemp.old-data'
+$listed = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\msitemp'
+$uninstaller = Join-Path $PSScriptRoot 'uninstall.exe'
 
 function Run($file) {
   & $file @args | Out-Null
@@ -33,6 +39,7 @@ function New-Closed {
 }
 
 # Before anything is stopped or removed.
+if (-not [Environment]::Is64BitProcess) { throw 'This needs the 64-bit PowerShell. Nothing was changed.' }
 if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "$source is missing. Nothing was changed." }
 $me = [Security.Principal.WindowsIdentity]::GetCurrent()
 $session = (Get-Process -Id $PID).SessionId
@@ -61,6 +68,10 @@ New-Closed
 Copy-Item -LiteralPath $source -Destination $new
 # Windows marks what was downloaded, and would ask again at every start.
 Unblock-File -LiteralPath (Join-Path $new 'msitemp.exe')
+if (Test-Path -LiteralPath $uninstaller) {
+  'uninstall.exe', 'uninstall.ps1', 'LICENSE', 'THIRD-PARTY.txt' |
+    ForEach-Object { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $_) -Destination $new }
+}
 if (Test-Path -LiteralPath $program) { [IO.Directory]::Move($program, $oldProgram) }
 [IO.Directory]::Move($new, $program)
 
@@ -77,6 +88,23 @@ if (Test-Path -LiteralPath $data) {
 [IO.Directory]::Move($new, $data)
 foreach ($dir in $oldProgram, $oldData) {
   if (Test-Path -LiteralPath $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+}
+
+# In the list of installed apps, but only if the uninstaller is there.
+if (Test-Path -LiteralPath $listed) { Remove-Item -LiteralPath $listed -Recurse -Force }
+if (Test-Path -LiteralPath $uninstaller) {
+  New-Item -Path $listed -Force | Out-Null
+  $remove = '"' + (Join-Path $program 'uninstall.exe') + '"'
+  $values = @{
+    DisplayName = 'msitemp'; DisplayVersion = $Version; Publisher = 'Jim Nelin'; DisplayIcon = $exe
+    InstallLocation = $program; URLInfoAbout = 'https://github.com/jine/msitemp'
+    UninstallString = $remove; QuietUninstallString = "$remove /S"
+  }
+  foreach ($name in $values.Keys) { New-ItemProperty -LiteralPath $listed -Name $name -Value $values[$name] | Out-Null }
+  $size = [int]((Get-ChildItem -LiteralPath $program -File | Measure-Object Length -Sum).Sum / 1KB)
+  foreach ($pair in ('NoModify', 1), ('NoRepair', 1), ('EstimatedSize', $size)) {
+    New-ItemProperty -LiteralPath $listed -Name $pair[0] -Value $pair[1] -PropertyType DWord | Out-Null
+  }
 }
 
 # Priority 4 is normal. The default, 7, gets no time when the CPU is busy, which is when the reading matters.

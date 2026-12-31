@@ -4,9 +4,18 @@ What changes for those who use msitemp. The newest version comes first, and the 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.2.0] - 2026-12-31
+
 ### Added
 
-- `install.cmd`, to install with a double-click.
+- `msitemp-setup.exe`, which installs msitemp and puts it in the Windows list of installed apps, where it can also be removed. `/S` installs silently.
+- `install.cmd`, to install from the zip file with a double-click.
+
+### Security
+
+- The install scripts load PowerShell modules only from Windows itself.
 
 ## [0.1.0] - 2026-12-31
 
@@ -22,5 +31,6 @@ The first release. Tested on an Intel Core i7-13700K and an MSI PRO Z790-A WIFI 
 - Installer that keeps the history when it updates, and an uninstaller.
 - Signed downloads.
 
-[Unreleased]: https://github.com/jine/msitemp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/jine/msitemp/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/jine/msitemp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jine/msitemp/releases/tag/v0.1.0
