@@ -45,7 +45,15 @@ Exit code: 0 fine, 1 the CPU is at 90 °C or more, 2 cannot be read. A reading o
 
 ## Install
 
-**1. Windows part.** Download and run [msitemp-setup.exe](https://github.com/jine/msitemp/releases/latest/download/msitemp-setup.exe). Your own Windows account must be an administrator. Install a newer version in the same way; the history is kept. What is new is in the [changelog](CHANGELOG.md).
+**1. Windows part.** Your own Windows account must be an administrator. Run this in PowerShell:
+
+```
+winget install jine.msitemp
+```
+
+Or download and run [msitemp-setup.exe](https://github.com/jine/msitemp/releases/latest/download/msitemp-setup.exe). winget can be a version behind, since Microsoft checks each one first.
+
+Update with `winget upgrade jine.msitemp` or the newest setup; the history is kept. What is new is in the [changelog](CHANGELOG.md).
 
 If you would rather see what it does first, take [msitemp-windows.zip](https://github.com/jine/msitemp/releases/latest/download/msitemp-windows.zip), unpack it and double-click `install.cmd`. It runs the same script, `install.ps1`, which you can read.
 
