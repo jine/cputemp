@@ -4,6 +4,10 @@ What changes for those who use msitemp. The newest version comes first, and the 
 
 ## [Unreleased]
 
+### Added
+
+- Select a time in the history: drag over a graph with the left mouse button, and all graphs show only that time. A right-click goes back one step. "Show all", Esc or a click on a range shows the whole range again. "Save CSV" saves only the selected time.
+
 ## [0.2.1] - 2027-01-01
 
 ### Added
