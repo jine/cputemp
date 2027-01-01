@@ -32,7 +32,7 @@ It has been tested on **one** computer:
 - **Tray icon**: the temperature, over a bar that is green, orange from 75 °C or red from 90 °C. You get a notification when the CPU has been at 95 °C or more for 30 seconds.
 - **Small window** (click the icon): the last 5 minutes, power, fans, and each core. Drag it where you like.
 - **Menu** (right-click the icon or the small window): History, Show on top, Opacity, Boost case fans, Start with Windows, a link to this page, and the version.
-- **History**: graphs of the last 5 minutes, hour, day or week. Click a name to hide its line. "Save CSV" saves everything in the chosen range for a spreadsheet.
+- **History**: graphs of the last 5 minutes, hour, day or week. Click a name to hide its line. Drag over a graph with the left mouse button to see only that time. A right-click goes back one step, and "Show all" or Esc goes back to the whole range. "Save CSV" saves everything in the time that is shown, for a spreadsheet.
 - **WSL command**:
 
 ```

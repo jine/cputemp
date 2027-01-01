@@ -4,8 +4,11 @@ What changes for those who use msitemp. The newest version comes first, and the 
 
 ## [Unreleased]
 
+## [0.2.1] - 2027-01-01
+
 ### Added
 
+- Select a time in the history: drag over a graph with the left mouse button, and all graphs show only that time. A right-click goes back one step. "Show all", Esc or a click on a range shows the whole range again. "Save CSV" saves only the selected time.
 - The setup says what it will change before it starts.
 - Name and version in the file properties of `msitemp.exe`.
 - What msitemp does with data, in the README.
@@ -35,6 +38,7 @@ The first release. Tested on an Intel Core i7-13700K and an MSI PRO Z790-A WIFI 
 - Installer that keeps the history when it updates, and an uninstaller.
 - Signed downloads.
 
-[Unreleased]: https://github.com/jine/msitemp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/jine/msitemp/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/jine/msitemp/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/jine/msitemp/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jine/msitemp/releases/tag/v0.1.0

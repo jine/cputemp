@@ -1,6 +1,6 @@
 [package]
 name = "msitemp"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 publish = false
 description = "CPU temperature, fans and power from MSI Center, in the Windows tray and in WSL"

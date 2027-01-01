@@ -199,6 +199,11 @@ fn value(s: &str) -> Option<Option<Value>> {
     Some(Some(Value { average: number(average)?, max: number(max)? }))
 }
 
+/// Whether every reading since `from` is still kept, and not only one row per minute.
+pub fn every_reading(from: i64, now: i64) -> bool {
+    from.div_euclid(HOUR) >= now.div_euclid(HOUR) - HOURS_KEPT
+}
+
 /// What was measured from `from` to `to`: every reading, or one row per minute.
 pub fn load(dir: &Path, from: i64, to: i64, minutes: bool) -> Data {
     let mut data = Data::default();
@@ -411,6 +416,12 @@ mod tests {
         assert_eq!(data.rows[1].1[1], None);
         assert_eq!(data.rows[1].1[2].unwrap().average, 70.0);
         fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn every_reading_is_kept_for_this_hour_and_the_one_before() {
+        assert!(every_reading(8 * HOUR, 10 * HOUR - 1));
+        assert!(!every_reading(8 * HOUR - 1, 9 * HOUR));
     }
 
     #[test]
